@@ -8,21 +8,36 @@ class Bibliotecario(Usuario):
         return list(biblioteca.getEmprestimos())
 
     def menu(self, biblioteca, dataAtual):
-        opcao = None
-        while opcao != "0":
-            print(f"\n=== Menu Bibliotecário ({self.getNome()}) ===")
-            print("1 - Visualizar todos os empréstimos")
-            print("0 - Sair")
-            opcao = input("Escolha uma opção: ").strip()
+        # Igual ao menu do cliente, mas sem a opção de renovar
+        escolhaUsuario = 0
 
-            if opcao == "1":
-                emprestimos = self.getEmprestimosVisiveis(biblioteca)
-                if not emprestimos:
-                    print("Nenhum empréstimo encontrado.")
-                else:
-                    for emp in emprestimos:
-                        print(emp)
-            elif opcao == "0":
-                print(f"Até a próxima, {self.getNome()}.")
+        while escolhaUsuario != 4:
+            print(
+                "1 - Visualizar Empréstimos\n"
+                "2 - Visualizar Livros\n"
+                "3 - Sobre\n"
+                "4 - Sair\n"
+            )
+
+            try:
+                escolhaUsuario = int(input("Escolha uma opção: "))
+            except ValueError:
+                print("Número inválido\n")
+                continue
+
+            print()
+
+            if escolhaUsuario == 1:
+                self.mostrarEmprestimosVisiveis(biblioteca, dataAtual)
+
+            elif escolhaUsuario == 2:
+                biblioteca.mostrarLivros()
+
+            elif escolhaUsuario == 3:
+                self.visualizarSobre()
+
+            elif escolhaUsuario == 4:
+                print(f"Até a próxima {self.getNome()}")
+
             else:
-                print("Opção inválida.")
+                print("Número inválido\n")

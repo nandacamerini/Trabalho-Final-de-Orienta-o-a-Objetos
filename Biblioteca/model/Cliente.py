@@ -1,4 +1,3 @@
-from pathlib import Path
 from model.Usuario import Usuario
 
 class Cliente(Usuario):
@@ -7,51 +6,6 @@ class Cliente(Usuario):
 
     def getEmprestimosVisiveis(self, biblioteca) -> list:
         return biblioteca.getEmprestimosUsuario(self)
-
-    def mostrarEmprestimosVisiveis(self, biblioteca, dataAtual):
-        emprestimos = self.getEmprestimosVisiveis(biblioteca)
-
-        if not emprestimos:
-            print("Você não possui empréstimos.\n")
-            return
-
-        for emp in emprestimos:
-            print(emp)
-
-            multa = emp.calcularMulta(dataAtual)
-
-            if multa > 0:
-                valorMulta = f"{multa:.2f}".replace(".", ",")
-                print(f"Multa por atraso: R$ {valorMulta}")
-
-            print("-" * 40)
-
-        print()
-
-    def visualizarLivros(self):
-        # Mostrar todos os livros do acervo
-        arquivo = Path(__file__).resolve().parent.parent / "livros.txt"
-        try:
-            with arquivo.open("r", encoding="utf-8") as livros:
-                linhas = livros.readlines()
-
-                for linha in linhas[1:]:
-                    linha = linha.strip()
-
-                    if not linha:
-                        continue
-
-                    dadosLivros = linha.split(";")
-
-                    if len(dadosLivros) >= 3:
-                        codigo = dadosLivros[0]
-                        nome = dadosLivros[1]
-                        autor = dadosLivros[2]
-                        print(f"{codigo} - {nome} - {autor}")
-                print()
-
-        except FileNotFoundError:
-            print("Arquivo livros.txt não encontrado.\n")
 
     def renovarEmprestimo(self, biblioteca, dataAtual):
         # Busca os empréstimos do cliente
@@ -105,10 +59,6 @@ class Cliente(Usuario):
                 "o limite de renovações.\n"
             )
 
-    def visualizarSobre(self):
-        # Falta decidir os dados com o grupo
-        pass
-
     def menu(self, biblioteca, dataAtual):
         escolhaUsuario = 0
 
@@ -133,7 +83,7 @@ class Cliente(Usuario):
                 self.mostrarEmprestimosVisiveis(biblioteca, dataAtual)
 
             elif escolhaUsuario == 2:
-                self.visualizarLivros()
+                biblioteca.mostrarLivros()
 
             elif escolhaUsuario == 3:
                 self.renovarEmprestimo(biblioteca, dataAtual)

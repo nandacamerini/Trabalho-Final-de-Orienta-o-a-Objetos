@@ -1,48 +1,46 @@
 from model.Biblioteca import Biblioteca
+from model.Empresa import Empresa
 from datetime import datetime
+import hashlib
+
+
+def fazerLogin(biblioteca):
+    # Pede login e senha e devolve o usuário encontrado (ou None)
+    login = input("Informe o login do usuário: ").strip()
+    senha = input("Informe a senha do usuário: ").strip()
+
+    # As senhas do usuarios.txt estão em SHA-256,
+    # então a senha digitada também precisa ser convertida
+    senhaHash = hashlib.sha256(senha.encode()).hexdigest()
+
+    for usuario in biblioteca.getUsuarios():
+        if usuario.autenticar(login, senhaHash):
+            return usuario
+
+    return None
 
 
 def principal():
     dataAtual = datetime.now()
 
-    # Carrega os arquivos
-    biblioteca = Biblioteca()
-    biblioteca.carregarArquivos()
+    try:
+        # Carrega usuários, livros e empréstimos dos arquivos .txt
+        biblioteca = Biblioteca()
+        biblioteca.carregarArquivos()
 
-    # Busca o cliente
-    cliente = biblioteca.buscarCliente(3)
+        Empresa().mostrarBanner()
 
-    if cliente is None:
-        print("Cliente não encontrado.")
-        return
+        usuario = fazerLogin(biblioteca)
 
-    print("=" * 45)
-    print("       TESTE DO SISTEMA DE BIBLIOTECA")
-    print("=" * 45)
+        if usuario is None:
+            print("Acesso negado: login ou senha inválidos.")
+        else:
+            print(f"\nBem-vindo(a), {usuario.getNome()}!\n")
+            # Polimorfismo: cada tipo de usuário mostra o seu próprio menu
+            usuario.menu(biblioteca, dataAtual)
 
-    # TESTE 1: Visualizar empréstimos e multas
-    print("\n===== TESTE 1: EMPRÉSTIMOS E MULTAS =====")
-    cliente.mostrarEmprestimosVisiveis(biblioteca, dataAtual)
-
-    # TESTE 2: Renovar um empréstimo
-    print("\n===== TESTE 2: RENOVAÇÃO DE EMPRÉSTIMO =====")
-    cliente.renovarEmprestimo(biblioteca, dataAtual)
-
-    # TESTE 3: Verificar se a renovação foi salva
-    print("\n===== TESTE 3: VERIFICAR GRAVAÇÃO NO TXT =====")
-
-    novaBiblioteca = Biblioteca()
-    novaBiblioteca.carregarArquivos()
-
-    novoCliente = novaBiblioteca.buscarCliente(3)
-
-    if novoCliente is None:
-        print("Não foi possível carregar o cliente novamente.")
-        return
-
-    novoCliente.mostrarEmprestimosVisiveis(novaBiblioteca, dataAtual)
-
-    print("\n===== FIM DOS TESTES =====")
+    finally:
+        print("Sistema encerrado.")
 
 
 if __name__ == "__main__":

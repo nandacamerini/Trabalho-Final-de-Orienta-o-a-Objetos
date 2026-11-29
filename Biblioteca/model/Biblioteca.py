@@ -5,6 +5,8 @@ from model.Cliente import Cliente
 from model.Bibliotecario import Bibliotecario
 from model.Livro import Livro
 from model.Emprestimo import Emprestimo
+from rich.console import Console
+from rich.table import Table
 
 class Biblioteca():
     def __init__(self):
@@ -17,6 +19,21 @@ class Biblioteca():
 
     def getEmprestimos(self):
         return self.__emprestimos
+
+    def getLivros(self):
+        return self.__livros
+
+    def mostrarLivros(self):
+        # Mostra o acervo em forma de tabela usando a biblioteca rich
+        tabela = Table(title="Acervo da Biblioteca")
+        tabela.add_column("Código")
+        tabela.add_column("Título")
+        tabela.add_column("Autor")
+
+        for livro in self.__livros:
+            tabela.add_row(str(livro.getCodigo()), livro.getNome(), livro.getAutor())
+
+        Console().print(tabela)
 
     def getEmprestimosUsuario(self, usuario: Cliente):
         listaEmprestimos = []
@@ -93,7 +110,12 @@ class Biblioteca():
             if len(partes) != 5:
                 continue
 
-            codigo = int(partes[0])
+            try:
+                codigo = int(partes[0])
+            except ValueError:
+                print(f"Linha mal formada em usuarios.txt: {partes}")
+                continue
+
             nome = partes[1]
             tipo_usuario = partes[2]
             login = partes[3]
@@ -114,7 +136,12 @@ class Biblioteca():
             if len(partes) != 3:
                 continue
 
-            codigo = int(partes[0])
+            try:
+                codigo = int(partes[0])
+            except ValueError:
+                print(f"Linha mal formada em livros.txt: {partes}")
+                continue
+
             nome = partes[1]
             autor = partes[2]
 
@@ -129,11 +156,16 @@ class Biblioteca():
             if len(partes) != 5:
                 continue
 
-            codigo = int(partes[0])
-            codigoCliente = int(partes[1])
-            codigoLivro = int(partes[2])
+            try:
+                codigo = int(partes[0])
+                codigoCliente = int(partes[1])
+                codigoLivro = int(partes[2])
+                renovacoes = int(partes[4])
+            except ValueError:
+                print(f"Linha mal formada em emprestimos.txt: {partes}")
+                continue
+
             data = partes[3]
-            renovacoes = int(partes[4])
 
             if codigo not in emprestimosAgrupados:
                 emprestimosAgrupados[codigo] = {
@@ -157,16 +189,20 @@ class Biblioteca():
             if cliente is None:
                 continue
 
-            # Converte a data para datetime
-            data = datetime.strptime(informacoes["data"], "%d/%m/%Y")
+            try:
+                # Converte a data para datetime
+                data = datetime.strptime(informacoes["data"], "%d/%m/%Y")
 
-            # Cria o empréstimo
-            emprestimo = Emprestimo(
-                codigo,
-                cliente,
-                data,
-                informacoes["renovacoes"]
-            )
+                # Cria o empréstimo
+                emprestimo = Emprestimo(
+                    codigo,
+                    cliente,
+                    data,
+                    informacoes["renovacoes"]
+                )
+            except ValueError:
+                print(f"Data ou renovações inválidas no empréstimo {codigo}.")
+                continue
 
             # Busca e adiciona os objetos Livro
             for codigoLivro in informacoes["livros"]:

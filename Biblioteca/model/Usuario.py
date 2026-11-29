@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from model.Empresa import Empresa
 
 class Usuario(ABC):
     def __init__(self, codigo: int, nome: str, login: str, senha: str):
@@ -18,6 +19,32 @@ class Usuario(ABC):
     @abstractmethod
     def getEmprestimosVisiveis(self, biblioteca) -> list:
         pass
+
+    def mostrarEmprestimosVisiveis(self, biblioteca, dataAtual):
+        # Cada tipo de usuário decide quais empréstimos vê
+        # (getEmprestimosVisiveis), mas a exibição é igual para todos
+        emprestimos = self.getEmprestimosVisiveis(biblioteca)
+
+        if not emprestimos:
+            print("Nenhum empréstimo encontrado.\n")
+            return
+
+        for emp in emprestimos:
+            print(emp)
+
+            multa = emp.calcularMulta(dataAtual)
+
+            if multa > 0:
+                valorMulta = f"{multa:.2f}".replace(".", ",")
+                print(f"Multa por atraso: R$ {valorMulta}")
+
+            print("-" * 40)
+
+        print()
+
+    def visualizarSobre(self):
+        # Mostra os dados da empresa e do grupo
+        Empresa().mostrarSobre()
 
     def __str__(self) -> str:
         return f"Código: {self.__codigo} | Nome: {self.__nome} | Login: {self.__login}"
