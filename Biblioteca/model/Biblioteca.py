@@ -79,7 +79,6 @@ class Biblioteca():
 
         return None
 
-
     def lerArquivo(self, caminhoArquivo):
         dados = []
 
@@ -241,7 +240,6 @@ class Biblioteca():
         except OSError:
             print("Não foi possível salvar os empréstimos no arquivo.")
             return False
-
 
     def carregarArquivos(self):
         #Carrega e instancia os objetos dos usuários, livros e emprestimos

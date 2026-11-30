@@ -4,7 +4,6 @@ from rich.panel import Panel
 # Objeto do rich usado para imprimir com cores no console
 console = Console()
 
-
 class Empresa:
     # Dados da empresa fictícia (troquem pelos dados do grupo)
     NOME_EMPRESA = "Saber Tech"

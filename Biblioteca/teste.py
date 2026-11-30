@@ -1,7 +1,6 @@
 from model.Biblioteca import Biblioteca
 from datetime import datetime
 
-
 def principal():
     dataAtual = datetime.now()
 
@@ -43,7 +42,6 @@ def principal():
     novoCliente.mostrarEmprestimosVisiveis(novaBiblioteca, dataAtual)
 
     print("\n===== FIM DOS TESTES =====")
-
 
 if __name__ == "__main__":
     principal()

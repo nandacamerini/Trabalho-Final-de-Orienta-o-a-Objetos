@@ -3,7 +3,6 @@ from model.Empresa import Empresa
 from datetime import datetime
 import hashlib
 
-
 def fazerLogin(biblioteca):
     # Pede login e senha e devolve o usuário encontrado (ou None)
     login = input("Informe o login do usuário: ").strip()
@@ -18,7 +17,6 @@ def fazerLogin(biblioteca):
             return usuario
 
     return None
-
 
 def principal():
     dataAtual = datetime.now()
@@ -41,7 +39,6 @@ def principal():
 
     finally:
         print("Sistema encerrado.")
-
 
 if __name__ == "__main__":
     principal()
